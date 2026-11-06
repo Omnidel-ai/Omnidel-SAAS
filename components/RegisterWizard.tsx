@@ -162,6 +162,8 @@ export function RegisterWizard() {
       <Steps current={Math.min(STAGE_STEP[stage], LABELS.length - 1)} labels={stage === "done" ? ["Done"] : LABELS} />
 
       {(stage === "phone" || stage === "otp") && (
+        <div className="od-reg__split">
+        <div className="od-reg__photo" aria-hidden="true" />
         <form className="od-auth od-reg__card" noValidate onSubmit={(e) => { e.preventDefault(); void (stage === "phone" ? sendCode() : verify()); }}>
           <Brand />
           {head(stage === "phone" ? "Start with your mobile number" : "Enter the 6-digit code", stage === "phone" ? "We send a code to check it is you. Your OmniDEL sign-in uses this number." : `We sent a code to +91 ${phone}.`)}
@@ -188,6 +190,7 @@ export function RegisterWizard() {
             </div>
           ) : null}
         </form>
+        </div>
       )}
 
       {stage === "details" && (

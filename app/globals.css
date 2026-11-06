@@ -1325,3 +1325,14 @@ img { max-width: 100%; }
 
 .od-plan2__soon, .od-reg__soon { color: var(--ink-soft); font-style: italic; }
 .od-addon__btn:disabled { opacity: .7; cursor: default; }
+
+/* Phone and code steps: the form beside MahAcharya'ji's photograph, as on every OmniDEL sign-in.
+   A band over the form on a phone, the photograph on the right from 900px. */
+.od-reg__split { width: min(460px, 100%); display: grid; grid-template-rows: 180px auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-2xl); box-shadow: var(--shadow-md); overflow: hidden; }
+.od-reg__split .od-reg__card { width: 100%; border: 0; box-shadow: none; border-radius: 0; background: transparent; }
+.od-reg__photo { background: var(--green-wash) url("/sign-in-photo.webp") center 20% / cover no-repeat; }
+@media (min-width: 900px) {
+  .od-reg__split { width: min(960px, 100%); grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+  .od-reg__photo { order: 2; min-height: 460px; }
+  .od-reg__split .od-reg__card { align-content: center; padding: 44px; }
+}
