@@ -7,7 +7,7 @@ import { scene } from "@/lib/scenes";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "OmniPulse and OmniPulse + Velocity plans, with OmniMart, OmniStudio and OmniAds add-ons.",
+  description: "One plan for each module — OmniPulse, OmniMart, OmniStudio, Inventory, Storefront and OmniMoney — with any other module as an add-on.",
 };
 
 export default function PricingPage() {

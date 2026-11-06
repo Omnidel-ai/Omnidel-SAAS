@@ -7,8 +7,10 @@
  */
 
 export type Billing = "monthly" | "yearly";
-export type PlanId = "pulse" | "velocity";
-export type AddOnId = "mart" | "studio" | "ads";
+/** The six modules we sell. Each is one plan, and any other module can be added on. Same slugs as the API. */
+export type ModuleId = "omnipulse" | "omnimart" | "omnistudio" | "inventory" | "storefront" | "omnimoney";
+export type PlanId = ModuleId;
+export type AddOnId = ModuleId;
 
 export const brand = {
   name: "OmniDEL.ai",
@@ -172,7 +174,7 @@ export const mahacharya = {
     { q: "Do my workers need to read?", a: "No. They speak and send photos. I answer by voice too, in Hindi, Bengali or English." },
     {
       q: "Which plan should I start with?",
-      a: "Start with OmniPulse for one crew. When you want goals, pace and streaks, add Velocity. You can switch any month.",
+      a: "Start with OmniPulse for one crew. Add OmniMart, OmniStudio, Inventory, Storefront or OmniMoney whenever you need them; they are coming soon.",
     },
     {
       q: "How do I begin?",
@@ -194,90 +196,124 @@ export const beforeAfter = {
   ],
 };
 
+/** Every plan is one module, 25 seats, and includes MahAcharya; every instance has OmniVarsity. */
+export const SEATS = 25;
+export const YEARLY_DISCOUNT_PERCENT = 20;
+const COMING = "Coming soon — your instance shows it now, the screens are being added";
+
+/**
+ * One plan per module. Names, prices and seats match GET /v1/contractor/catalog (omnidel-platform
+ * de1333dc); prices are placeholders until the team confirms them. Only OmniPulse is built today.
+ */
 export const plans: {
-  id: PlanId;
-  tab: string;
+  id: ModuleId;
   name: string;
+  icon: string;
+  tab: string;
   for: string;
+  built: boolean;
   price: Record<Billing, number>;
-  lead?: string;
   features: string[];
-  featured?: boolean;
 }[] = [
   {
-    id: "pulse",
-    tab: "Starter plan",
+    id: "omnipulse",
     name: "OmniPulse",
-    for: "For teams that want every day of work visible and scored.",
-    price: { monthly: 499, yearly: 399 },
+    icon: "pulse",
+    tab: "Available now",
+    for: "For crews that want every day of work seen and scored.",
+    built: true,
+    price: { monthly: 499, yearly: 399.2 },
     features: [
       "Teams, projects and a live board — kanban, table, calendar",
-      "Voice + photo task updates, in any language",
+      "Voice and photo task updates, in any language",
       "AI scoring and a review queue for captains",
-      "Daily scoreboard for every worker",
-      "Web and mobile access",
+      "A daily scoreboard for every worker",
     ],
   },
   {
-    id: "velocity",
-    tab: "Most popular · Premium plan",
-    name: "OmniPulse + Velocity",
-    for: "For crews that want goals, pace and rewards on top.",
-    price: { monthly: 899, yearly: 719 },
-    lead: "Everything in OmniPulse, and:",
-    features: [
-      "Speak a goal — Velocity turns it into steps and assignments",
-      "Pace tracking against deadlines",
-      "Streaks and consistency bonuses",
-      "Score = Pay payout reports",
-      "Captain view for 8–10 workers per crew",
-    ],
-    featured: true,
+    id: "omnimart",
+    name: "OmniMart",
+    icon: "mart",
+    tab: "Coming soon",
+    for: "For businesses that sell and deliver.",
+    built: false,
+    price: { monthly: 499, yearly: 399.2 },
+    features: ["Lead pipeline, from new lead to final approval", "Missions with a pace to hit", "Schedule and site visits", "Store dashboard with sales numbers"],
+  },
+  {
+    id: "omnistudio",
+    name: "OmniStudio",
+    icon: "studio",
+    tab: "Coming soon",
+    for: "For businesses that show their work to win more.",
+    built: false,
+    price: { monthly: 299, yearly: 239.2 },
+    features: ["Photo and video library from every job", "Before and after sets for customers", "Share to WhatsApp in one tap"],
+  },
+  {
+    id: "inventory",
+    name: "Inventory",
+    icon: "inventory",
+    tab: "Coming soon",
+    for: "For businesses that keep stock on shelves and sites.",
+    built: false,
+    price: { monthly: 299, yearly: 239.2 },
+    features: ["Stock counts for every store and site", "Low-stock alerts", "Stock in and out, with who moved it"],
+  },
+  {
+    id: "storefront",
+    name: "Storefront",
+    icon: "storefront",
+    tab: "Coming soon",
+    for: "For businesses that want customers to order online.",
+    built: false,
+    price: { monthly: 299, yearly: 239.2 },
+    features: ["Your own page with your products", "Customers order from their phone", "Orders go straight to your team"],
+  },
+  {
+    id: "omnimoney",
+    name: "OmniMoney",
+    icon: "pay",
+    tab: "Coming soon",
+    for: "For businesses that want money in and out in one place.",
+    built: false,
+    price: { monthly: 299, yearly: 239.2 },
+    features: ["Payments you receive and payments you owe", "Worker pay worked out from scores", "A simple monthly summary"],
   },
 ];
 
-/**
- * OmniMart's features are the modules of the OmniMart app (Omnidel_Frontend).
- * OmniStudio and OmniAds have no product source yet: their lines are DRAFTS to confirm.
- */
-export const addOns: { id: AddOnId; name: string; line: string; price: number; icon: "mart" | "studio" | "ads"; tint: string; ink: string; features: string[] }[] = [
-  { id: "mart", name: "OmniMart", line: "Sales and delivery, from first lead to store.", price: 299, icon: "mart", tint: "var(--green-wash)", ink: "var(--green-deep)", features: ["Lead pipeline, from new lead to final approval", "Missions with a pace to hit", "Schedule and site visits", "Store dashboard with sales numbers"] },
-  { id: "studio", name: "OmniStudio", line: "Turn proof-of-work into content you can use.", price: 199, icon: "studio", tint: "var(--ochre-wash)", ink: "#5e3f0c", features: ["Photo and video library from every job", "Before / after sets for customers", "Share to WhatsApp in one tap"] },
-  { id: "ads", name: "OmniAds", line: "Promote your best work where customers look.", price: 249, icon: "ads", tint: "var(--terra-wash)", ink: "#7a3b22", features: ["Ads made from your top-scored jobs", "Reach customers in your area", "New leads go straight into OmniMart"] },
-];
+export const comingSoon = COMING;
 
 export const pricingCopy = {
   eyebrow: "Simple pricing",
   title: ["Simple pricing ", "for", " hard-working crews"],
-  lead: "Start with OmniPulse. Add Velocity when you want goals, pace and rewards on top.",
+  lead: "One plan for each module. Every plan includes MahAcharya and 25 seats, and every instance has OmniVarsity.",
   yearlySave: "Save 20%",
   enterprise: {
     eyebrow: "Enterprise & government",
     text: "50+ crews, multiple cities, custom leaderboards or an Olympiad? We’ll build a plan with you.",
     cta: "Talk to us →",
   },
-  addOnsTitle: "Add what your business needs",
-  addOnsLead: "Each add-on works with either plan.",
+  addOnsTitle: "Add more modules",
+  addOnsLead: "Any other module can be added at its own price. The module in your plan costs nothing extra.",
   loginNote: "Verify your mobile number to get started",
 };
 
 export const checkoutSteps = ["Choose plan & add-ons", "Verify your number & register", "Pay & get your instance"];
 
 /** Marketing copy per plan, keyed by the catalog slug. Names and prices come from the API. */
-export const planCopy: Record<string, { for: string; lead?: string; features: string[] }> = {
-  starter: { for: "To try OmniPulse with a small crew.", features: ["Teams, projects and a live board", "Voice + photo task updates, in any language", "Daily scoreboard for every worker"] },
-  pulse: { for: plans[0]!.for, features: plans[0]!.features },
-  velocity: { for: plans[1]!.for, ...(plans[1]!.lead ? { lead: plans[1]!.lead } : {}), features: plans[1]!.features },
-};
+export const planCopy: Record<string, { for: string; built: boolean; features: string[] }> = Object.fromEntries(
+  plans.map((p) => [p.id, { for: p.for, built: p.built, features: p.features }]),
+);
 
 export const faq = [
   {
     q: "Why do I need to log in before buying?",
     a: "Every plan is attached to a verified OmniDEL ID, so your crew, scores and payouts stay with your account. You can explore plans freely — your mobile number is checked only when you register.",
   },
-  { q: "Can I start with OmniPulse and add Velocity later?", a: "Yes. Upgrade any time; you pay the difference for the rest of the billing period." },
+  { q: "Can I start with one module and add another later?", a: "Yes. Any other module can be added at its own price, and the one in your plan costs nothing extra." },
   { q: "Do my workers need to read or type?", a: "No. Updates are voice and photo first, in the worker’s own language." },
-  { q: "How are add-ons billed?", a: "Each add-on is a flat monthly amount on top of your plan, and can be removed at the end of any month." },
+  { q: "How are add-ons billed?", a: "Each extra module is a flat monthly amount on top of your plan." },
 ];
 
 export const closing = {
@@ -286,7 +322,7 @@ export const closing = {
 };
 
 export const footer = [
-  { title: "Products", links: ["OmniPulse", "Omni Velocity", "OmniMart", "OmniStudio", "OmniAds"] },
+  { title: "Products", links: ["OmniPulse", "OmniMart", "OmniStudio", "Inventory", "Storefront", "OmniMoney"] },
   { title: "Company", links: ["About", "Heritage", "Careers", "Contact"] },
   { title: "Legal", links: ["Privacy policy", "Terms of use", "Disclaimer"] },
 ];

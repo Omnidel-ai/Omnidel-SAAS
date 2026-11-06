@@ -205,7 +205,6 @@ img { max-width: 100%; }
 .od-product__icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; }
 .od-product__icon svg { width: 24px; height: 24px; }
 .od-product--pulse .od-product__icon { background: var(--green-wash); color: var(--green-deep); }
-.od-product--velocity .od-product__icon { background: var(--terra-wash); color: var(--terracotta); }
 .od-product__shot { margin-top: 6px; border-radius: var(--r-xl); background: var(--page); border: 1px solid var(--rule); padding: 18px; display: grid; gap: 10px; }
 .od-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 500; }
 .od-chip--green { background: var(--green-wash); color: var(--green-deep); }
@@ -430,7 +429,7 @@ img { max-width: 100%; }
 .od-switch__track:focus-visible { outline: 2px solid var(--green-deep); outline-offset: 3px; }
 .od-switch .od-save { font-size: 11px; font-weight: 600; color: var(--green-deep); background: var(--green-wash); padding: 3px 8px; border-radius: var(--r-pill); }
 
-.od-plans2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 860px; margin: 0 auto; align-items: stretch; }
+.od-plans2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1120px; margin: 0 auto; align-items: stretch; }
 .od-plan2 { position: relative; border-radius: 20px; background: var(--paper); border: 1px solid var(--rule); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; overflow: hidden; }
 .od-plan2__tab { padding: 12px 22px; font-size: 13px; font-weight: 500; color: var(--ink-soft); background: var(--surface); border-bottom: 1px solid var(--rule); }
 .od-plan2__body { padding: 26px 28px 30px; display: flex; flex-direction: column; gap: 18px; flex: 1; }
@@ -458,7 +457,10 @@ img { max-width: 100%; }
 .od-ribbon { position: absolute; top: 0; right: 24px; width: 46px; height: 64px; background: var(--ochre-wash); color: var(--green-deep); display: grid; place-items: center; padding-bottom: 12px; font: 600 12px/1 var(--font-sans); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
 .od-ribbon small { display: block; font-size: 9px; font-weight: 500; letter-spacing: .06em; margin-top: 2px; }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
+  .od-plans2 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
   .od-plans2 { grid-template-columns: 1fr; }
 }
 .od-plan.od-plan2 { padding: 0; gap: 0; color: var(--ink); background: var(--paper); }
@@ -1320,3 +1322,6 @@ img { max-width: 100%; }
   .od-reg__card { padding: 24px 20px; }
   .od-reg .od-steps { display: none; }
 }
+
+.od-plan2__soon, .od-reg__soon { color: var(--ink-soft); font-style: italic; }
+.od-addon__btn:disabled { opacity: .7; cursor: default; }
