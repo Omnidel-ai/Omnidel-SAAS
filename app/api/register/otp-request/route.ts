@@ -1,8 +1,10 @@
-import { badRequest, callApi, readBody, reply } from "@/lib/api";
+import { PLATFORM_API } from "@/config/routes";
+import { badRequest, readBody, reply, text } from "@/lib/server/http";
+import { OmnidelApi } from "@/lib/server/omnidel";
+import { isMobile } from "@/lib/validation";
 
 export async function POST(request: Request) {
-  const body = await readBody(request);
-  const phone = typeof body?.phone === "string" ? body.phone : "";
-  if (!/^[6-9]\d{9}$/.test(phone)) return badRequest("Enter a 10-digit Indian mobile number.");
-  return reply(await callApi(request, "POST", "/v1/contractor/auth/otp/request", { phone }));
+  const phone = text((await readBody(request))?.phone);
+  if (!isMobile(phone)) return badRequest("Enter a 10-digit Indian mobile number.");
+  return reply(await new OmnidelApi(request).post(PLATFORM_API.sendCode, { phone }));
 }

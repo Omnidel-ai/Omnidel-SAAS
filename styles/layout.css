@@ -1,0 +1,106 @@
+/* Header and footer (components/layout). */
+
+.od-nav { position: sticky; top: 0; z-index: 10; background: var(--white); }
+.od-nav__bar { display: flex; align-items: center; gap: 36px; height: var(--bar); }
+.od-brand { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: var(--green); }
+.od-nav__links { display: flex; gap: 28px; }
+.od-menu__button { display: none; }
+.od-nav nav a { display: flex; align-items: center; min-height: 44px; color: var(--mute); transition: color var(--fast) ease; }
+.od-nav nav a[aria-current] { color: var(--green); font-weight: 600; }
+.od-nav__end { display: flex; align-items: center; gap: var(--gap-l); margin-left: auto; }
+.od-nav__demo { color: var(--mute); }
+.od-footer { padding: 76px 0 36px; background: var(--green-dark); color: var(--on-green-mute); font-size: var(--text-m); }
+.od-footer .od-brand, .od-footer h2 { color: var(--white); }
+.od-footer h2 { margin-bottom: 8px; font-size: var(--text-body); }
+.od-footer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 36px; }
+.od-footer__grid p { max-width: 17em; margin-top: 10px; }
+.od-footer li { padding: 4px 0; }
+.od-footer__legal { margin-top: 60px; padding-top: 28px; border-top: 1px solid rgb(var(--white-rgb) / 0.16); font-size: var(--text-s); text-align: center; }
+
+@media (hover: hover) {
+  .od-nav nav a:hover { color: var(--ink); }
+  .od-footer li a:hover { color: var(--white); }
+}
+@media (max-width: 900px) {
+  .od-brand { display: inline-flex; align-items: center; min-height: 44px; }
+  .od-nav__bar { gap: 24px; }
+  .od-nav__links { gap: var(--gap-l); white-space: nowrap; }
+  .od-nav__demo { display: none; }
+  .od-footer__grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 28px 20px; }
+  .od-footer__grid p { margin-top: 0; }
+  .od-footer li { padding: 0; }
+  .od-footer li, .od-footer li a { display: flex; align-items: center; min-height: 44px; }
+  .od-footer li a { width: 100%; }
+}
+@media (max-width: 760px) {
+  .od-nav__links { display: none; }
+  .od-nav .od-btn--sm { min-height: 44px; padding: 0 16px; }
+  .od-nav__bar { gap: 8px; }
+  .od-nav__end { gap: 6px; }
+  .od-menu__button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -9px; padding: 0; border: 0; border-radius: var(--r-control); background: none; color: var(--ink); transition: background-color var(--fast) ease; }
+  .od-menu__button:active { background: var(--pale); }
+  .od-menu { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 0 env(safe-area-inset-bottom); overflow: hidden; border: 0; flex-direction: column; background: var(--white); color: var(--ink); overscroll-behavior: contain; }
+  .od-menu[open] { display: flex; }
+  .od-menu .od-nav__bar { flex: none; }
+  .od-nav .od-menu__links { flex: 1; display: grid; align-content: start; padding: 10px var(--gutter); overflow-y: auto; }
+  .od-nav .od-menu__links a { position: relative; min-height: 60px; overflow: clip; color: var(--ink); font-size: 23px; font-weight: 500; letter-spacing: -0.02em; }
+  .od-menu__links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); transform-origin: 0 50%; }
+  .od-nav .od-menu__links a:active { color: var(--green-mid); }
+  .od-nav .od-menu__links a[aria-current] { color: var(--green); font-weight: 600; }
+  .od-menu__end { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-s); padding: 14px var(--gutter) 18px; }
+  .od-menu__end .od-btn { padding: 0 12px; }
+  .od-menu__end .od-btn--light { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+  html:has(.od-menu[open]) { overflow: hidden; }
+  /* One line: the menu already leads to the pages, so only the legal links and the company stay. */
+  .od-footer { padding: 6px 0 max(16px, env(safe-area-inset-bottom)); }
+  .od-footer__grid { display: block; }
+  .od-footer__grid > :not(:last-child), .od-footer h2 { display: none; }
+  .od-footer ul { display: flex; justify-content: center; gap: 22px; font-size: var(--text-s); white-space: nowrap; }
+  .od-footer__legal { margin: 0; padding: 0; border: 0; font-size: 12px; line-height: 1.45; text-wrap: balance; }
+}
+@media (max-height: 500px) {
+  .od-nav .od-btn--sm { min-height: 44px; }
+}
+/* The menu in motion. The sheet rolls out from under the header, the button's two lines become a cross, and each name rises
+   from behind its own line, as the headlines do. Closing is quicker: the sheet rolls back up with everything on it. */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .od-menu { --opens: 440ms; --closes: 280ms; clip-path: inset(0 0 calc(100% - var(--bar)) 0 round 0 0 var(--r-panel) var(--r-panel)); transition: clip-path var(--closes) var(--out), overlay var(--closes) allow-discrete, display var(--closes) allow-discrete; }
+  .od-menu[open] { clip-path: inset(0 0 0 0 round 0); transition-duration: var(--opens); }
+  .od-menu::backdrop { background: rgb(var(--ink-rgb) / 0); transition: background-color var(--closes) ease, overlay var(--closes) allow-discrete, display var(--closes) allow-discrete; }
+  .od-menu[open]::backdrop { background: rgb(var(--ink-rgb) / 0.32); }
+
+  .od-menu__lines path { transform-box: fill-box; transform-origin: center; transition: transform var(--closes) var(--out); }
+  .od-menu[open] .od-menu__lines path { transform: translateY(4px) rotate(45deg); transition-duration: 320ms; }
+  .od-menu[open] .od-menu__lines path + path { transform: translateY(-4px) rotate(-45deg); }
+
+  /* While closing, the names stay where they are until the sheet is gone. */
+  .od-menu__links span { transform: translateY(130%); transition: transform var(--closes) step-end; }
+  .od-menu__links a::after { transform: scaleX(0); transition: transform var(--closes) step-end; }
+  .od-menu__end { opacity: 0; transform: translateY(22px); transition: opacity var(--closes) step-end, transform var(--closes) step-end; }
+  .od-menu__links a { --wait: calc(70ms + var(--nth, 0) * 45ms); }
+  .od-menu__links a:nth-child(2) { --nth: 1; }
+  .od-menu__links a:nth-child(3) { --nth: 2; }
+  .od-menu__links a:nth-child(4) { --nth: 3; }
+  .od-menu[open] .od-menu__links span { transform: none; transition: transform 460ms var(--wait) var(--out); }
+  .od-menu[open] .od-menu__links a::after { transform: none; transition: transform 520ms var(--wait) var(--out); }
+  .od-menu[open] .od-menu__end { opacity: 1; transform: none; transition: opacity 300ms 200ms ease, transform 420ms 200ms var(--out); }
+  .od-menu[open] .od-menu__links a:active span { transform: translateX(8px); transition: transform 120ms var(--out); }
+
+  @starting-style {
+    .od-menu[open] { clip-path: inset(0 0 calc(100% - var(--bar)) 0 round 0 0 var(--r-panel) var(--r-panel)); }
+    .od-menu[open]::backdrop { background: rgb(var(--ink-rgb) / 0); }
+    .od-menu[open] .od-menu__lines path, .od-menu[open] .od-menu__lines path + path { transform: none; }
+    .od-menu[open] .od-menu__links span { transform: translateY(130%); }
+    .od-menu[open] .od-menu__links a::after { transform: scaleX(0); }
+    .od-menu[open] .od-menu__end { opacity: 0; transform: translateY(22px); }
+  }
+}
+/* With less motion the menu only fades, and the button simply shows a cross. */
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .od-menu { opacity: 0; transition: opacity 160ms ease, overlay 160ms allow-discrete, display 160ms allow-discrete !important; }
+  .od-menu[open] { opacity: 1; }
+  .od-menu__lines path { transform-box: fill-box; transform-origin: center; }
+  .od-menu .od-menu__lines path { transform: translateY(4px) rotate(45deg); }
+  .od-menu .od-menu__lines path + path { transform: translateY(-4px) rotate(-45deg); }
+  @starting-style { .od-menu[open] { opacity: 0; } }
+}

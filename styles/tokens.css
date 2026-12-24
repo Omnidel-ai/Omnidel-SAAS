@@ -1,0 +1,126 @@
+/* The design system: every colour, size, corner, shadow and speed the site uses. Other style files only use these names.
+   One look on every page: white ground, large rounded colour panels, Google Sans, green for actions.
+
+   Screen widths cannot be variables in CSS, so the ones we use are written out in the @media lines, and in
+   config/screens.ts for the code: 760px and below is a phone, 900px and below is a tablet, above that is a computer. */
+
+:root {
+  /* Text and ground */
+  --white: #fff;
+  --white-rgb: 255 255 255;
+  --ink: #15201a;
+  --ink-rgb: 21 32 26;
+  --ink-strong: #2b382f;
+  --ink-mid: #35423a;
+  --ink-soft: #43534a;
+  --mute: #526057;
+  --line: #d9e1d4;
+  --line-strong: #c3cebd;
+  --field-line: #b9c6b3;
+  --focus: #6f9a6f;
+  --good: #e6f3e1;
+  --crit: #8b3320;
+  --note: #f8e6b0;
+  --note-ink: #5e3f0c;
+
+  /* Green, for actions */
+  --green: #254a33;
+  --green-mid: #376a46;
+  --green-dark: #0f3421;
+  --green-soft: #8fb48c;
+  --green-line: #a9c6a5;
+  --on-green: #dde9da;
+  --on-green-mute: #b9cbb9;
+
+  /* Panel colours, each with its own text colour. The `tone-` classes in ui.css put them together. */
+  --sun: #ecc04a;
+  --sun-ink: #3d3213;
+  --lilac: #e3d3f8;
+  --lilac-ink: #43384f;
+  --lilac-deep: #b99be0;
+  --leaf: #cfe3c8;
+  --leaf-ink: #33443a;
+  --peach: #f6d9c6;
+  --peach-ink: #55392a;
+  --peach-deep: #a9765a;
+  --pale: #eef2ea;
+  --pale-soft: #f6f9f3;
+
+  /* Drawings */
+  --device: #16211a;
+  --rust: #b04d27;
+  --stair-1: #dfe9d8;
+  --stair-2: #bfd3b6;
+  --stair-3: #9cbd97;
+  --hatch-a: #b9a7cf;
+  --hatch-b: #c8b8dc;
+
+  /* Type */
+  --font: "Google Sans Variable", "Google Sans", system-ui, "Noto Sans Bengali", "Noto Sans Devanagari", Arial, sans-serif;
+  --text-2xs: 13px;
+  --text-xs: 14px;
+  --text-s: 15px;
+  --text-m: 16px;
+  --text-body: 17px;
+  --text-l: 18px;
+  --text-xl: 19px;
+  --text-2xl: 20px;
+  --text-3xl: 21px;
+  --title-s: clamp(24px, 2.4vw, 32px);
+  --title-m: clamp(28px, 3vw, 42px);
+  --title-l: clamp(30px, 3.4vw, 46px);
+  --title-xl: clamp(34px, 4.2vw, 58px);
+  --title-page: clamp(42px, 5.8vw, 84px);
+
+  /* Space */
+  --page: 1248px;
+  --gutter: 24px;
+  --bar: 76px;
+  --section: clamp(96px, 10vw, 150px);
+  --pad-panel: clamp(26px, 3.6vw, 48px);
+  --pad-card: clamp(24px, 2.8vw, 36px);
+  --gap-xs: 8px;
+  --gap-s: 10px;
+  --gap-m: 14px;
+  --gap-l: 20px;
+
+  /* Corners */
+  --r-xs: 10px;
+  --r-sm: 12px;
+  --r-control: 14px;
+  --r-md: 16px;
+  --r-lg: 18px;
+  --r-xl: 20px;
+  --r-2xl: 22px;
+  --r-card: 24px;
+  --r-panel: 28px;
+
+  /* Shadows */
+  --lift: 0 34px 60px -30px rgb(8 24 15 / 0.5);
+  --lift-small: 0 8px 20px -10px rgb(8 24 15 / 0.5);
+
+  /* Motion */
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 160ms;
+  --medium: 200ms;
+  --steady: 220ms;
+  --slow: 260ms;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 16px;
+    --bar: 58px;
+    --section: 64px;
+    --pad-panel: 24px 20px;
+    --pad-card: 24px 20px;
+    --r-panel: 24px;
+    --title-page: clamp(36px, 10.4vw, 46px);
+    --title-xl: clamp(30px, 8.6vw, 38px);
+  }
+}
+
+/* A phone held sideways: every row of pixels counts. */
+@media (max-height: 500px) and (min-width: 561px) {
+  :root { --bar: 54px; --section: 56px; --title-page: clamp(36px, 5vw, 46px); --title-xl: clamp(30px, 4vw, 38px); }
+}

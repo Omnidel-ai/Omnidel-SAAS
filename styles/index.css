@@ -1,0 +1,12 @@
+/* The order matters: the variables, plain elements, shared parts, then one file for each feature. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./ui.css";
+@import "./layout.css";
+@import "./home.css";
+@import "./story.css";
+@import "./products.css";
+@import "./how-it-works.css";
+@import "./acharya.css";
+@import "./pricing.css";
+@import "./register.css";

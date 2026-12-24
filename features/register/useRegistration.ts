@@ -1,0 +1,139 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { QUESTIONS } from "@/content/register";
+import { useCountdown } from "@/hooks/useCountdown";
+import { useTask } from "@/hooks/useTask";
+import { ApiError } from "@/lib/api-client";
+import { orderFromQuery } from "@/lib/order";
+import { isCode, isMobile } from "@/lib/validation";
+import { ERROR, REFUSAL } from "@/types/api";
+import { basketOf } from "./basket";
+import { problemWith, suggestPrefix } from "./rules";
+import { registerService } from "./service";
+import type { Answers, Details, Instance, QuestionId, Stage } from "./types";
+import { useAnswers } from "./useAnswers";
+import { useCatalog } from "./useCatalog";
+import { useStage } from "./useStage";
+
+const ORDER = QUESTIONS.map((q) => q.id);
+const failedWith = (e: unknown, code: string) => e instanceof ApiError && e.code === code;
+const refusedFor = (e: unknown, reason: string) => e instanceof ApiError && e.reason === reason;
+
+/** Everything sign-up knows and can do. The screens only show it. */
+export function useRegistration() {
+  const query = useSearchParams();
+  const [order] = useState(() => orderFromQuery(query));
+  const { answers, change, forget } = useAnswers(order);
+  const catalog = useCatalog();
+  const [code, setCode] = useState("");
+  const [codeRight, setCodeRight] = useState(false);
+  const [verified, setVerified] = useState(false);
+  /** The questions somebody has passed. From the last screen, changing one answer goes straight back to it. */
+  const [passed, setPassed] = useState<QuestionId[]>([]);
+  const [instance, setInstance] = useState<Instance | null>(null);
+  const [resendIn, startResend] = useCountdown();
+  const { busy, error, setError, run } = useTask();
+
+  const prefix = answers.prefix ?? suggestPrefix(answers.details.businessName);
+  /** The plan a link asked for that is not for sale. */
+  const missing = catalog.catalog && order.plan && !catalog.catalog.plans.some((p) => p.slug === order.plan) ? order.plan : null;
+  const sold = catalog.catalog?.plans.map((p) => p.slug);
+  const kept = sold ? answers.modules.filter((m) => sold.includes(m)) : answers.modules;
+  /** Only what is for sale; a link to something else starts with our main module. */
+  const modules = missing && kept.length === 0 && sold ? sold.slice(0, 1) : kept;
+  const basket = basketOf(catalog.catalog, modules, answers.billing);
+  // Somebody who comes from the pricing page has already chosen.
+  const chosenBefore = order.plan !== null && !missing;
+  const questions = ORDER.filter((id) => !chosenBefore || (id !== "modules" && id !== "billing"));
+
+  const { stage, back, go: open, goBack } = useStage("phone", (to) => instance === null && !busy && (to === "phone" || to === "otp" || verified));
+  function go(to: Stage, options?: { replace?: boolean }) {
+    setError(null);
+    open(to, options);
+  }
+  /** The first question without a good answer that has not been passed yet, or the payment. */
+  const firstOpen = (done: QuestionId[], a: Answers): Stage => questions.find((id) => !done.includes(id) || problemWith(id, a) !== null) ?? "pay";
+
+  const sendCode = () => run(async () => {
+    if (!isMobile(answers.phone)) throw new Error("Enter your 10-digit mobile number.");
+    const { resendAfter } = await registerService.sendCode(answers.phone);
+    startResend(typeof resendAfter === "number" ? Math.min(Math.max(resendAfter, 0), 120) : 30);
+    setCode("");
+    if (stage !== "otp") open("otp");
+  });
+
+  const verify = (typed: string) => run(async () => {
+    if (!isCode(typed)) throw new Error("Enter the 6-digit code.");
+    try {
+      await registerService.verifyCode(answers.phone, typed);
+    } catch (e) {
+      setCode("");
+      throw failedWith(e, ERROR.expired) ? new Error("That code is not right. Try again.") : e;
+    }
+    setVerified(true);
+    // Long enough to see the field turn green.
+    setCodeRight(true);
+    await new Promise((done) => setTimeout(done, 500));
+    setCodeRight(false);
+    // The code is used up, so Back goes to the number.
+    open(firstOpen(passed, answers), { replace: true });
+  });
+
+  /** Keeps an answer and opens the next question. `part` is for answers given with one tap. */
+  function answer(id: QuestionId, part: Partial<Answers> = {}) {
+    const next = { ...answers, ...part };
+    change(part);
+    const problem = problemWith(id, next);
+    if (problem) return setError(problem);
+    const done = passed.includes(id) ? passed : [...passed, id];
+    setPassed(done);
+    go(firstOpen(done, next));
+  }
+
+  const pay = () => run(async () => {
+    const { details: d, billing } = answers, { plan, addOns } = basket;
+    if (!plan) throw new Error("Choose a module first.");
+    try {
+      const made = await registerService.submit({
+        phone: answers.phone,
+        ...d,
+        ownerName: d.ownerName.trim(),
+        email: d.email.trim(),
+        businessName: d.businessName.trim(),
+        city: d.city.trim(),
+        teamSize: d.teamSize.replace("–", "-"),
+        gstin: d.gstin || null,
+        prefix,
+        planSlug: plan.slug,
+        billing,
+        addons: addOns.map((a) => a.module),
+      });
+      setInstance(made);
+      forget();
+      open("done", { replace: true });
+    } catch (e) {
+      if (refusedFor(e, REFUSAL.setupPending)) { forget(); return open("waiting", { replace: true }); }
+      if (refusedFor(e, REFUSAL.paymentRefused) || failedWith(e, ERROR.expired)) {
+        setVerified(false);
+        open("phone");
+        throw new Error(failedWith(e, ERROR.expired) ? "Your number check has expired. Verify your number again to continue." : "The payment did not go through, and nothing was created. Verify your number again to try once more.");
+      }
+      if (failedWith(e, ERROR.taken)) open("prefix");
+      throw e;
+    }
+  });
+
+  const at = questions.indexOf(stage as QuestionId);
+  return {
+    stage, back, go, goBack, busy, error, setError,
+    answers, change, setDetail: (key: keyof Details, value: string) => { change({ details: { ...answers.details, [key]: value } }); setError(null); },
+    answer, code, setCode, codeRight, resendIn, sendCode, verify,
+    prefix, modules, catalog, basket, missing, pay, instance,
+    /** How far they are, 0 to 1. */
+    progress: stage === "phone" ? 0.04 : stage === "otp" ? 0.08 : stage === "pay" ? 0.96 : stage === "done" || stage === "waiting" ? 1 : 0.1 + (0.84 * Math.max(0, at)) / questions.length,
+  };
+}
+
+export type RegistrationFlow = ReturnType<typeof useRegistration>;

@@ -1,0 +1,89 @@
+/* The shared parts in components/ui. `tone-` sets the colours of a panel. */
+
+.od-wrap { width: 100%; max-width: var(--page); margin: 0 auto; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
+.od-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.od-center { text-align: center; }
+.od-h1 { font-size: var(--title-page); line-height: 1.02; letter-spacing: -0.04em; }
+.od-h2x { font-size: var(--title-xl); line-height: 1.07; letter-spacing: -0.034em; }
+.od-lead { max-width: 32em; font-size: clamp(18px, 1.4vw, 20px); text-wrap: pretty; }
+.od-line { display: block; overflow: clip; padding: 0.08em 0.04em 0.16em; margin: -0.08em -0.04em -0.16em; }
+.od-line > span { display: block; animation: od-line 900ms calc(60ms + var(--i, 0) * 110ms) var(--out) backwards; }
+.od-panel { position: relative; overflow: hidden; border-radius: var(--r-panel); padding: var(--pad-panel); background: var(--bg); color: var(--fg); }
+.od-panel p { color: var(--sub); }
+.tone-green { --bg: var(--green); --fg: var(--white); --sub: var(--on-green); --mark: var(--leaf); }
+.tone-sun { --bg: var(--sun); --fg: var(--ink); --sub: var(--sun-ink); --mark: var(--ink); }
+.tone-lilac { --bg: var(--lilac); --fg: var(--ink); --sub: var(--lilac-ink); --mark: var(--ink); }
+.tone-leaf { --bg: var(--leaf); --fg: var(--ink); --sub: var(--leaf-ink); --mark: var(--ink); }
+.tone-peach { --bg: var(--peach); --fg: var(--ink); --sub: var(--peach-ink); --mark: var(--ink); }
+.tone-pale { --bg: var(--pale); --fg: var(--ink); --sub: var(--mute); --mark: var(--green); }
+.od-section { padding-top: var(--section); }
+.od-last { padding-top: clamp(96px, 10vw, 140px); padding-bottom: 110px; }
+.od-head { display: grid; justify-items: center; gap: var(--gap-m); margin-bottom: 48px; text-align: center; }
+.od-head .od-lead { color: var(--mute); }
+.od-pagehead { display: grid; justify-items: center; gap: var(--gap-l); padding-top: 68px; text-align: center; }
+.od-pagehead .od-lead { color: var(--ink-soft); text-wrap: balance; }
+.od-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 0 26px; border: 0; border-radius: var(--r-control); background: var(--green); color: var(--white); font-size: var(--text-body); font-weight: 500; white-space: nowrap; transition: transform var(--fast) var(--out), background-color var(--fast) ease; }
+.od-btn:active { transform: scale(0.97); }
+.od-btn[disabled] { opacity: 0.5; cursor: default; }
+.od-btn--light { background: var(--white); color: var(--ink); }
+.od-btn--sm { min-height: 46px; padding: 0 20px; font-size: var(--text-m); }
+.od-pill { display: inline-block; justify-self: start; align-self: flex-start; padding: 4px 12px; border-radius: 9px; background: rgb(var(--white-rgb) / 0.62); color: var(--ink); font-size: var(--text-s); font-weight: 500; white-space: nowrap; }
+.tone-green .od-pill { background: var(--leaf); }
+.od-pill[class*=" tone-"] { background: var(--bg); color: var(--fg); }
+/* A group of tags in our panel colours, one after the other. The tag uses var(--tint) as its ground. */
+.od-tints > :nth-child(4n + 1) { --tint: var(--leaf); }
+.od-tints > :nth-child(4n + 2) { --tint: var(--lilac); }
+.od-tints > :nth-child(4n + 3) { --tint: var(--sun); }
+.od-tints > :nth-child(4n) { --tint: var(--peach); }
+.od-checks { display: grid; gap: var(--gap-s); }
+.od-checks li { display: flex; gap: 11px; }
+.od-checks svg { margin-top: 3px; color: var(--mark); }
+.od-tab { min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--r-control); background: var(--pale); font-weight: 500; text-align: left; transition: background-color var(--fast) ease, color var(--fast) ease, transform var(--fast) var(--out); }
+.od-tab[aria-pressed="true"] { background: var(--green); color: var(--white); }
+.od-tab:active { transform: scale(0.98); }
+.od-phone { padding: 7px; border-radius: 34px; background: var(--device); box-shadow: var(--lift); }
+.od-phone img { width: 100%; height: auto; border-radius: 27px; }
+/* An empty ring that becomes a tick when its button is chosen. */
+.od-ring { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-strong); color: transparent; transition: background-color var(--fast) ease; }
+[aria-pressed="true"] > .od-ring { background: var(--green); box-shadow: none; color: var(--white); }
+.tone-green[aria-pressed="true"] > .od-ring { background: var(--leaf); color: var(--ink); }
+
+.od-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding: clamp(30px, 4.6vw, 60px); }
+.od-strip h2 { max-width: 12em; font-size: clamp(30px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.034em; }
+.od-small { color: var(--mute); font-size: var(--text-s); line-height: 1.45; }
+.od-input { width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: var(--r-control); background: var(--white); color: var(--ink); font: 17px var(--font); }
+.od-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--leaf); }
+.od-textbtn { background: none; border: 0; padding: 0; cursor: pointer; font: 500 14px/20px var(--font); color: var(--mute); }
+.od-textbtn:disabled { opacity: .5; cursor: default; }
+.od-textbtn--strong { color: var(--green); text-decoration: underline; text-decoration-color: var(--green-line); text-underline-offset: 4px; }
+.od-error { color: var(--crit); }
+.od-note { padding: 12px 14px; border-radius: var(--r-sm); background: var(--note); color: var(--note-ink); font-size: var(--text-xs); line-height: 20px; }
+.od-message { padding-bottom: 110px; }
+
+@media (hover: hover) {
+  .od-textbtn:hover:not(:disabled) { color: var(--ink); }
+  .od-textbtn--strong:hover:not(:disabled) { color: var(--green); }
+  .od-btn:hover { background: var(--green-mid); }
+  .od-btn--light:hover { background: var(--pale-soft); }
+}
+@media (max-width: 900px) {
+  .od-textbtn { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .od-last { padding-top: var(--section); padding-bottom: 56px; }
+  .od-head { gap: var(--gap-s); margin-bottom: 28px; }
+  .od-lead { font-size: var(--text-body); }
+  .od-pagehead { gap: var(--gap-m); padding-top: 36px; }
+  main .od-row > .od-btn { flex: 1 1 auto; padding: 0 12px; font-size: var(--text-m); }
+  .od-phone { padding: 5px; border-radius: var(--r-card); }
+  .od-phone img { border-radius: 19px; }
+  .od-strip { padding: 30px 20px; }
+  .od-strip .od-row { width: 100%; }
+  .od-swipe { display: flex !important; flex-wrap: nowrap; gap: var(--gap-xs); overflow-x: auto; margin: 0 -16px; padding: 4px 16px; scrollbar-width: none; }
+  .od-swipe::-webkit-scrollbar { display: none; }
+  .od-swipe > .od-tab { flex: none; min-height: 46px; padding: 0 16px; border-radius: var(--r-control); font-size: var(--text-m); white-space: nowrap; }
+  /* Cards side by side that are swiped, one at a time, with the next one looking in from the edge. */
+  .od-rail.od-rail { display: flex; align-items: stretch; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .od-rail::-webkit-scrollbar { display: none; }
+  .od-rail > * { flex: 0 0 min(84%, 340px); scroll-snap-align: start; }
+}

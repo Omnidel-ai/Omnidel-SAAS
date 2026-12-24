@@ -1,0 +1,121 @@
+/* Sign-up (features/register): one question on a screen. */
+
+.od-sign { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); min-height: 100svh; padding: 16px; }
+.od-sign__main { display: flex; flex-direction: column; min-width: 0; }
+.od-sign__top { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 clamp(16px, 4vw, 56px); }
+.od-sign__back { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; padding: 0; border: 0; border-radius: var(--r-control); background: none; transition: background-color var(--fast) ease; }
+.od-sign__back:active { background: var(--pale); }
+.od-sign__bar { height: 4px; margin: 8px clamp(16px, 4vw, 56px) 0; overflow: hidden; border-radius: 2px; background: var(--pale); }
+.od-sign__bar i { display: block; height: 100%; border-radius: 2px; background: var(--green); transform-origin: 0 50%; transition: transform 420ms var(--out); }
+.od-sign main { flex: 1; display: grid; align-content: center; justify-items: center; gap: 24px; padding: 32px clamp(16px, 4vw, 56px) 88px; }
+
+/* ── A question ───────────────────────────────────── */
+.od-ask { display: grid; gap: 18px; width: min(460px, 100%); }
+.od-ask__part { margin-bottom: -10px; color: var(--green); font-size: var(--text-m); font-weight: 500; }
+.od-ask h1 { font-size: clamp(30px, 3vw, 42px); line-height: 1.12; letter-spacing: -0.032em; }
+.od-ask h1:focus { outline: none; }
+.od-ask__text { margin-top: -8px; color: var(--mute); text-wrap: pretty; }
+.od-ask .od-input { height: 62px; padding: 0 20px; border-width: 1.5px; border-radius: var(--r-md); font-size: 21px; }
+.od-ask .od-input::placeholder { color: var(--field-line); }
+.od-ask .od-btn--block { min-height: 58px; border-radius: var(--r-md); font-size: var(--text-l); }
+.od-ask__field { display: flex; align-items: center; border: 1.5px solid var(--field-line); border-radius: var(--r-md); background: var(--white); transition: background-color var(--medium) ease, border-color var(--medium) ease; }
+.od-ask__field:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--leaf); }
+.od-ask__field > .od-input { flex: 1; min-width: 0; height: 59px; border: 0; background: none; box-shadow: none; }
+.od-ask__field > span { flex: none; color: var(--mute); font-size: 19px; }
+.od-ask__field > span:first-child { padding-left: 20px; }
+.od-ask__field > span:first-child + .od-input { padding-left: 12px; }
+.od-ask__field > .od-input + span { padding-right: 14px; font-size: var(--text-body); }
+.od-ask__field > .od-input:has(+ span) { padding-right: 4px; }
+/* The tick has its place only while the answer is right, so an empty field is not narrower. */
+.od-ask__field > svg { flex: none; width: 0; color: var(--green); opacity: 0; transition: opacity var(--medium) ease; }
+.od-ask__field[data-good] { border-color: var(--green); background: var(--good); }
+.od-ask__field[data-good] > svg { width: 22px; margin-right: 18px; opacity: 1; }
+.od-ask .od-ask__code { font-size: 30px; font-weight: 500; letter-spacing: 0.32em; font-variant-numeric: tabular-nums; }
+.od-ask__more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+.od-ask .od-textbtn { min-height: 44px; font-size: var(--text-m); }
+.od-ask__status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; margin: -8px 0; }
+.od-ask__good { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-weight: 500; }
+
+.od-ask__choices { display: flex; flex-wrap: wrap; gap: var(--gap-s); }
+.od-ask__choices button, .od-ask__modules button { border: 1.5px solid var(--line-strong); border-radius: var(--r-md); background: var(--white); text-align: left; transition: border-color var(--fast) ease, background-color var(--fast) ease, transform var(--fast) var(--out); }
+.od-ask__choices button { display: flex; align-items: center; gap: var(--gap-xs); min-height: 56px; padding: 8px 20px; }
+.od-ask__choices b { font-size: var(--text-l); font-weight: 500; }
+.od-ask__choices.od-tints button { border-color: transparent; background: var(--tint); color: var(--ink); }
+.od-ask__choices.od-tints button[aria-pressed="true"] { padding-left: 15px; background: var(--green); color: var(--white); }
+.od-ask__choices--rows button { flex: 1 1 100%; gap: var(--gap-m); min-height: 78px; }
+.od-ask__choices--rows span { color: var(--mute); font-size: var(--text-m); }
+.od-ask__choices--rows b { display: block; color: var(--ink); }
+.od-ask__choices button:active, .od-ask__modules button:active { transform: scale(0.98); }
+.od-ask__choices--rows button[aria-pressed="true"], .od-ask__modules button[aria-pressed="true"] { border-color: var(--green); background: var(--leaf); }
+.od-ask__choices--rows button[aria-pressed="true"] span { color: var(--leaf-ink); }
+
+.od-ask__modules { display: grid; gap: var(--gap-s); }
+.od-ask__modules button { display: flex; align-items: center; gap: var(--gap-m); min-height: 92px; padding: 14px 18px; color: var(--mute); font-size: var(--text-s); line-height: 1.35; }
+.od-ask__modules button > span { flex: 1; }
+.od-ask__modules b { display: block; color: var(--ink); font-size: var(--text-2xl); }
+.od-ask__modules strong { color: var(--ink); font-size: var(--text-2xl); font-weight: 600; text-align: right; white-space: nowrap; }
+.od-ask__modules small { display: block; color: var(--mute); font-size: var(--text-xs); font-weight: 400; }
+
+.od-ask__lines li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 66px; border-top: 1px solid var(--line); }
+.od-ask__lines li:last-child { border-bottom: 1px solid var(--line); }
+.od-ask__lines span { min-width: 0; color: var(--mute); font-size: var(--text-s); }
+.od-ask__lines b { display: block; overflow-wrap: anywhere; color: var(--ink); font-size: var(--text-body); font-weight: 500; }
+.od-ask__spin { width: 44px; height: 44px; margin-top: 8px; border: 4px solid var(--leaf); border-top-color: var(--green); border-radius: 50%; animation: od-spin 900ms linear infinite; }
+@keyframes od-spin { to { transform: rotate(360deg); } }
+.od-ask__url { padding: 18px 20px; border-radius: var(--r-md); background: var(--leaf); color: var(--green); font-size: clamp(19px, 2vw, 24px); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.od-ask__ref { text-align: center; }
+
+/* ── Their OmniDEL, beside the question ───────────── */
+.od-preview { position: sticky; top: 16px; display: grid; place-items: center; height: calc(100svh - 32px); overflow: hidden; border-radius: var(--r-panel); background: var(--green); }
+.od-preview__window { width: min(560px, 84%); overflow: hidden; border-radius: var(--r-xl); background: var(--white); box-shadow: var(--lift); font-size: var(--text-s); transition: transform 600ms var(--out); }
+.od-preview[data-ready] .od-preview__window { transform: scale(1.05); }
+.od-preview__address { padding: 12px 18px; border-bottom: 1px solid var(--line); color: var(--mute); text-align: center; white-space: nowrap; }
+.od-preview__body { display: grid; grid-template-columns: 178px minmax(0, 1fr); min-height: 330px; }
+.od-preview__menu { display: grid; align-content: start; gap: 2px; padding: 16px 10px; background: var(--pale); }
+.od-preview__menu p { display: flex; align-items: center; gap: 9px; margin: 0 6px 12px; font-weight: 600; line-height: 1.2; }
+.od-preview__menu p i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: var(--white); font-style: normal; font-size: var(--text-xs); }
+.od-preview__menu > span { overflow: hidden; padding: 9px 12px; border-radius: var(--r-xs); color: var(--ink-mid); text-overflow: ellipsis; white-space: nowrap; }
+.od-preview__menu > span[data-on] { background: var(--leaf); color: var(--green); font-weight: 600; }
+.od-preview__page { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 24px 22px; }
+.od-preview__page h2 { overflow: hidden; font-size: 25px; letter-spacing: -0.025em; text-overflow: ellipsis; white-space: nowrap; }
+.od-preview__pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.od-preview__pills > span { padding: 4px 11px; border-radius: 9px; background: var(--tint); font-size: var(--text-xs); font-weight: 500; }
+.od-preview__rows p { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); }
+.od-preview__rows .od-pill { flex: none; align-self: center; padding: 3px 10px; font-size: var(--text-xs); }
+.od-preview__rows small { margin-left: auto; white-space: nowrap; color: var(--mute); }
+.od-preview__word { display: inline-block; animation: od-in 420ms var(--out); }
+
+/* The next question comes from the right, the one before from the left. */
+@media (prefers-reduced-motion: no-preference) {
+  .od-sign .od-ask { animation: od-next 300ms var(--out); }
+  .od-sign [data-back] .od-ask { animation-name: od-before; }
+}
+@keyframes od-next { from { opacity: 0; transform: translateX(36px); } }
+@keyframes od-before { from { opacity: 0; transform: translateX(-36px); } }
+
+@media (hover: hover) {
+  .od-ask__choices button:hover, .od-ask__modules button:hover { border-color: var(--green-soft); }
+  .od-ask__choices.od-tints button:hover { border-color: var(--green); }
+  .od-sign__back:hover { background: var(--pale); }
+}
+/* No room for the preview: the question has the whole screen, and stays near the top, clear of the keyboard. */
+@media (max-width: 900px) {
+  .od-sign { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .od-preview { display: none; }
+  .od-sign__top, .od-sign main { padding-inline: max(var(--gutter), env(safe-area-inset-left)); }
+  .od-sign__bar { margin-inline: var(--gutter); margin-top: 0; }
+  .od-sign main { align-content: start; overflow-x: clip; padding-top: clamp(28px, 7svh, 72px); padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 760px) {
+  .od-ask { gap: 16px; }
+  .od-ask h1 { font-size: clamp(27px, 7.6vw, 33px); }
+}
+/* With the keyboard open, or a phone held sideways. */
+@media (max-height: 480px) {
+  .od-sign__top { height: 48px; }
+  .od-sign main { padding-top: 18px; }
+  .od-ask { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-ask__spin { animation: od-spin 3s linear infinite !important; }
+}
