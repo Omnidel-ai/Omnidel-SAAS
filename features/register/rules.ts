@@ -17,9 +17,8 @@ export function prefixProblem(prefix: string): string | null {
 }
 
 /** What is wrong with one answer, in words for the person; null when it is fine. The address has its own check. */
-export function problemWith(id: QuestionId, { details: d, modules }: Answers): string | null {
-  if (id === "modules") return modules.length ? null : "Pick at least one.";
-  if (id === "billing" || id === "prefix") return null;
+export function problemWith(id: QuestionId, { details: d }: Answers): string | null {
+  if (id === "modules" || id === "prefix") return null;
   if (id === "gstin") return d.gstin === "" || isGstin(d.gstin) ? null : "A GST number has 15 characters and starts with 2 digits.";
   if (id === "email") return isEmail(d.email.trim()) ? null : "Check the email address.";
   return d[id].trim() ? null : "Please fill this in.";

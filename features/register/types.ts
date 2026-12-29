@@ -1,6 +1,4 @@
-import type { Billing } from "@/types/catalog";
-
-export type QuestionId = "modules" | "billing" | keyof Details | "prefix";
+export type QuestionId = "modules" | keyof Details | "prefix";
 export type Stage = "phone" | "otp" | QuestionId | "pay" | "done" | "waiting";
 
 export interface Availability {
@@ -27,8 +25,13 @@ export interface Registration extends Omit<Details, "gstin"> {
   gstin: string | null;
   prefix: string;
   planSlug: string;
-  billing: Billing;
+  /** The platform takes nothing else. */
+  billing: "monthly";
+  /** The amount on the button: when it is not the price any more, nothing is charged. */
+  seenAmountInr: number;
   addons: string[];
+  /** The words accepted before paying. */
+  termsVersion: string;
 }
 
 /** The new instance. */
@@ -48,5 +51,4 @@ export interface Answers {
   /** Null until somebody types an address themselves; until then it follows the business name. */
   prefix: string | null;
   modules: string[];
-  billing: Billing;
 }

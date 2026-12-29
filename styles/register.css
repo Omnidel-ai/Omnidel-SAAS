@@ -64,6 +64,9 @@
 @keyframes od-spin { to { transform: rotate(360deg); } }
 .od-ask__url { padding: 18px 20px; border-radius: var(--r-md); background: var(--leaf); color: var(--green); font-size: clamp(19px, 2vw, 24px); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .od-ask__ref { text-align: center; }
+.od-ask__terms { display: flex; gap: 12px; align-items: flex-start; color: var(--mute); font-size: var(--text-s); cursor: pointer; }
+.od-ask__terms input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+.od-ask__terms a { color: var(--green); text-decoration: underline; }
 
 /* ── Their OmniDEL, beside the question ───────────── */
 .od-preview { position: sticky; top: 16px; display: grid; place-items: center; height: calc(100svh - 32px); overflow: hidden; border-radius: var(--r-panel); background: var(--green); }

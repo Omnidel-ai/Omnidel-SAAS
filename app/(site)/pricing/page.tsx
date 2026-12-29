@@ -10,7 +10,7 @@ import { getCatalog } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Plans and prices for OmniPulse and OmniStudio. MahAcharya comes with every plan, and any other module can be added at its own price.",
+  description: "One price for each person: OmniPulse, with MahAcharya in it, and the modules you add.",
 };
 
 /** Made for each visit, with prices from the platform that are at most a few minutes old. */
@@ -21,9 +21,9 @@ export default async function PricingPage() {
   return (
     <>
       <PageHead title={pricingCopy.title} lead={pricingCopy.lead} />
-      {catalog && offers.length > 0 ? (
+      {offers.length > 0 ? (
         <div className="od-wrap">
-          <PlanBuilder offers={offers} discountPercent={catalog.yearlyDiscountPercent} />
+          <PlanBuilder offers={offers} />
         </div>
       ) : (
         <Section>

@@ -1,5 +1,3 @@
-export type Billing = "monthly" | "yearly";
-
 /** The modules the website talks about. Same slugs as the platform. Which of them are for sale, and the price, is in the Catalog. */
 export type ModuleId = "omnipulse" | "omnimart" | "omnistudio" | "inventory" | "storefront" | "omnimoney";
 
@@ -13,11 +11,10 @@ export interface Module {
   features: string[];
 }
 
-/** What the platform sells today: GET /v1/contractor/catalog. Prices are in rupees a month, before the yearly discount. */
+/** What the platform sells today: GET /v1/contractor/catalog. Prices are in rupees a month, for each person. */
 export interface Catalog {
-  plans: { slug: string; name: string; priceInrMonthly: number; priceInrYearlyPerMonth: number; seatLimit: number | null; modules: string[] }[];
+  plans: { slug: string; name: string; priceInrMonthly: number; modules: string[] }[];
   addons: { module: string; name: string; priceInrMonthly: number }[];
-  yearlyDiscountPercent: number;
   /** False while the platform cannot create new instances. */
   open: boolean;
 }

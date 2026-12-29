@@ -10,19 +10,18 @@ const NOTHING: Answers = {
   details: { ownerName: "", email: "", businessName: "", trade: "", city: "", state: "", teamSize: "", gstin: "" },
   prefix: null,
   modules: ["omnipulse"],
-  billing: "monthly",
 };
 
 /** The answers so far. They stay in this browser tab until sign-up is finished, so a reload does not lose them. */
 export function useAnswers(order: Omit<Order, "plan"> & { plan: string | null }) {
-  const [answers, setAnswers] = useState<Answers>({ ...NOTHING, ...(order.plan ? { modules: [order.plan, ...order.addOns], billing: order.billing } : {}) });
+  const [answers, setAnswers] = useState<Answers>({ ...NOTHING, ...(order.plan ? { modules: [order.plan, ...order.addOns] } : {}) });
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     try {
       const kept = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Answers | null;
       // What the pricing page just sent wins over what was kept.
-      if (kept) setAnswers((now) => ({ ...now, ...kept, ...(order.plan ? { modules: now.modules, billing: now.billing } : {}) }));
+      if (kept) setAnswers((now) => ({ ...now, ...kept, ...(order.plan ? { modules: now.modules } : {}) }));
     } catch { /* A private window may refuse; then nothing is kept. */ }
     setLoaded(true);
   }, [order.plan]);

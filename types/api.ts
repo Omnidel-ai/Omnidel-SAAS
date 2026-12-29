@@ -21,6 +21,8 @@ export const ERROR = {
 /** The reasons for a refused registration that need their own screen. The same words as CONTRACTOR_REFUSAL on the platform. */
 export const REFUSAL = {
   paymentRefused: "payment_refused",
+  /** Nothing was charged: show the prices again. */
+  priceChanged: "price_changed",
   /** Paid, and our team finishes the instance. Never ask for the payment again. */
   setupPending: "setup_pending",
 } as const;

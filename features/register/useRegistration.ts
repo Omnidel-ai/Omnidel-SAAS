@@ -2,10 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { QUESTIONS } from "@/content/register";
+import { QUESTIONS, TERMS } from "@/content/register";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useTask } from "@/hooks/useTask";
 import { ApiError } from "@/lib/api-client";
+import { forSale } from "@/lib/for-sale";
 import { orderFromQuery } from "@/lib/order";
 import { isCode, isMobile } from "@/lib/validation";
 import { ERROR, REFUSAL } from "@/types/api";
@@ -37,16 +38,16 @@ export function useRegistration() {
   const { busy, error, setError, run } = useTask();
 
   const prefix = answers.prefix ?? suggestPrefix(answers.details.businessName);
-  /** The plan a link asked for that is not for sale. */
-  const missing = catalog.catalog && order.plan && !catalog.catalog.plans.some((p) => p.slug === order.plan) ? order.plan : null;
-  const sold = catalog.catalog?.plans.map((p) => p.slug);
-  const kept = sold ? answers.modules.filter((m) => sold.includes(m)) : answers.modules;
-  /** Only what is for sale; a link to something else starts with our main module. */
-  const modules = missing && kept.length === 0 && sold ? sold.slice(0, 1) : kept;
-  const basket = basketOf(catalog.catalog, modules, answers.billing);
+  const sale = catalog.catalog && forSale(catalog.catalog);
+  const sold = sale && [sale.plan.slug, ...sale.addOns.map((a) => a.module)];
+  /** The module a link asked for that is not for sale. */
+  const missing = sold && order.plan && !sold.includes(order.plan) ? order.plan : null;
+  /** What was chosen beside the plan. */
+  const modules = answers.modules.filter((m) => m !== sale?.plan.slug && (!sold || sold.includes(m)));
+  const basket = basketOf(catalog.catalog, modules);
   // Somebody who comes from the pricing page has already chosen.
   const chosenBefore = order.plan !== null && !missing;
-  const questions = ORDER.filter((id) => !chosenBefore || (id !== "modules" && id !== "billing"));
+  const questions = ORDER.filter((id) => !chosenBefore || id !== "modules");
 
   const { stage, back, go: open, goBack } = useStage("phone", (to) => instance === null && !busy && (to === "phone" || to === "otp" || verified));
   function go(to: Stage, options?: { replace?: boolean }) {
@@ -93,7 +94,7 @@ export function useRegistration() {
   }
 
   const pay = () => run(async () => {
-    const { details: d, billing } = answers, { plan, addOns } = basket;
+    const { details: d } = answers, { plan, addOns, total } = basket;
     if (!plan) throw new Error("Choose a module first.");
     try {
       const made = await registerService.submit({
@@ -107,8 +108,11 @@ export function useRegistration() {
         gstin: d.gstin || null,
         prefix,
         planSlug: plan.slug,
-        billing,
+        billing: "monthly",
+        seenAmountInr: total,
         addons: addOns.map((a) => a.module),
+        // The pay button goes on only with the box ticked.
+        termsVersion: TERMS.version,
       });
       setInstance(made);
       forget();
@@ -120,6 +124,7 @@ export function useRegistration() {
         open("phone");
         throw new Error(failedWith(e, ERROR.expired) ? "Your number check has expired. Verify your number again to continue." : "The payment did not go through, and nothing was created. Verify your number again to try once more.");
       }
+      if (refusedFor(e, REFUSAL.priceChanged)) { catalog.reload(); throw e; }
       if (failedWith(e, ERROR.taken)) open("prefix");
       throw e;
     }
@@ -130,7 +135,7 @@ export function useRegistration() {
     stage, back, go, goBack, busy, error, setError,
     answers, change, setDetail: (key: keyof Details, value: string) => { change({ details: { ...answers.details, [key]: value } }); setError(null); },
     answer, code, setCode, codeRight, resendIn, sendCode, verify,
-    prefix, modules, catalog, basket, missing, pay, instance,
+    prefix, modules, catalog, sale, basket, missing, pay, instance,
     /** How far they are, 0 to 1. */
     progress: stage === "phone" ? 0.04 : stage === "otp" ? 0.08 : stage === "pay" ? 0.96 : stage === "done" || stage === "waiting" ? 1 : 0.1 + (0.84 * Math.max(0, at)) / questions.length,
   };

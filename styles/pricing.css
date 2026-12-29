@@ -3,6 +3,7 @@
 .od-plan { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--gap-m); margin-top: 44px; }
 .od-plan__modules { display: flex; flex-direction: column; gap: var(--gap-m); }
 .od-plan__module { display: flex; flex: 1; align-items: center; gap: 20px; min-height: 132px; padding: 24px clamp(20px, 3vw, 36px); border: 0; border-radius: var(--r-card); background: var(--bg); color: var(--sub); text-align: left; transition: background-color var(--slow) ease, color var(--slow) ease; }
+.od-plan__module:disabled { cursor: default; }
 .od-plan__module span { flex: 1; min-width: 0; line-height: 1.45; }
 .od-plan__module b { display: block; margin-bottom: 4px; color: var(--fg); font-size: var(--title-s); font-weight: 500; line-height: 1.15; letter-spacing: -0.028em; }
 .od-plan__module em { flex: none; color: var(--fg); font-size: var(--text-2xl); font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -13,12 +14,6 @@
 .od-plan__total { display: grid; align-content: start; gap: 24px; padding: clamp(22px, 2.6vw, 34px); }
 .od-plan__price b { color: var(--fg); font-size: clamp(50px, 5vw, 72px); line-height: 1.1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .od-plan__total .od-btn { min-height: 60px; font-size: var(--text-l); }
-
-.od-billing { position: relative; display: flex; padding: 5px; border-radius: var(--r-lg); background: var(--white); }
-.od-billing::before { content: ""; position: absolute; left: 5px; top: 5px; bottom: 5px; width: calc(50% - 5px); border-radius: 13px; background: var(--ink); transition: transform var(--slow) var(--out); }
-.od-billing[data-yearly]::before { transform: translateX(100%); }
-.od-billing button { position: relative; flex: 1; min-height: 48px; padding: 0 8px; border: 0; background: none; font-weight: 500; transition: color var(--medium) ease; }
-.od-billing button[aria-pressed="true"] { color: var(--white); }
 
 /* Each answer opens under its question. All answers have the same height, so the list keeps its size. */
 .od-questions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 36px 64px; padding: clamp(28px, 5vw, 68px); }

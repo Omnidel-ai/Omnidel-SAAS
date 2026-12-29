@@ -4,7 +4,6 @@ import { modules as words } from "@/content/modules";
 import { QUESTIONS, STATES, TEAM_SIZES, TRADES } from "@/content/register";
 import { rupees } from "@/lib/format";
 import { ADDRESS_MAX } from "@/lib/validation";
-import type { Billing } from "@/types/catalog";
 import { problemWith } from "../rules";
 import type { Details, QuestionId } from "../types";
 import { useAddressCheck } from "../useAddressCheck";
@@ -26,7 +25,6 @@ const TAPPED: Partial<Record<keyof Details, readonly string[]>> = { trade: TRADE
 export function QuestionScreen({ id, flow }: { id: QuestionId; flow: RegistrationFlow }) {
   const question = QUESTIONS.find((q) => q.id === id)!;
   if (id === "modules") return <ModulesScreen question={question} flow={flow} />;
-  if (id === "billing") return <BillingScreen question={question} flow={flow} />;
   if (id === "prefix") return <AddressScreen question={question} flow={flow} />;
   return <DetailScreen id={id} question={question} flow={flow} />;
 }
@@ -70,59 +68,50 @@ function DetailScreen({ id, question, flow }: { id: keyof Details; question: Que
 }
 
 function ModulesScreen({ question, flow }: { question: Question; flow: RegistrationFlow }) {
-  const { modules, change, answer, error, setError, missing, catalog: { catalog, error: away, reload }, basket: { total } } = flow;
+  const { modules, change, answer, error, setError, missing, sale, catalog: { error: away, reload }, basket: { total } } = flow;
   const flip = (slug: string) => { change({ modules: modules.includes(slug) ? modules.filter((m) => m !== slug) : [...modules, slug] }); setError(null); };
   return (
     <Screen {...question} onSubmit={() => answer("modules", { modules })}>
       {missing ? (
         <p className="od-note" role="status">
-          {words.find((m) => m.id === missing)?.name ?? "That module"} is not for sale yet. These are ready today.
+          {words.find((m) => m.id === missing)?.name ?? "That module"} is not for sale yet. This is ready today.
         </p>
       ) : null}
       {away ? <ErrorText retry={reload}>{away}</ErrorText> : null}
-      {catalog ? (
+      {sale ? (
         <div className="od-ask__modules">
-          {catalog.plans.map((p) => (
-            <button key={p.slug} type="button" aria-pressed={modules.includes(p.slug)} onClick={() => flip(p.slug)}>
-              <i className="od-ring" aria-hidden="true">
-                <Icon name="check" size={18} />
-              </i>
-              <span>
-                <b>{p.name}</b>
-                {words.find((m) => m.id === p.slug)?.for}
-              </span>
-              <strong>
-                {rupees(p.priceInrMonthly)}
-                <small>a month</small>
-              </strong>
-            </button>
+          <ModuleButton slug={sale.plan.slug} name={sale.plan.name} monthly={sale.plan.priceInrMonthly} always />
+          {sale.addOns.map((a) => (
+            <ModuleButton key={a.module} slug={a.module} name={a.name} monthly={a.priceInrMonthly} on={modules.includes(a.module)} onFlip={() => flip(a.module)} />
           ))}
         </div>
       ) : away ? null : (
         <Loading>Loading…</Loading>
       )}
       <ErrorText>{error}</ErrorText>
-      <Button block type="submit" disabled={!catalog}>
-        Continue{total ? `, ${rupees(total.monthly)} a month` : ""}
+      <Button block type="submit" disabled={!sale}>
+        Continue{total ? `, ${rupees(total)} a month` : ""}
       </Button>
     </Screen>
   );
 }
 
-function BillingScreen({ question, flow }: { question: Question; flow: RegistrationFlow }) {
-  const { answers, answer, catalog: { catalog }, basket: { total } } = flow;
-  const monthly = total?.monthly ?? 0, percent = catalog?.yearlyDiscountPercent ?? 0, year = Math.round(monthly * 12 * (100 - percent)) / 100;
+/** One module with its price for each person. The plan is always in, so it cannot be taken out. */
+function ModuleButton({ slug, name, monthly, always = false, on = always, onFlip }: { slug: string; name: string; monthly: number; always?: boolean; on?: boolean; onFlip?: () => void }) {
   return (
-    <Screen {...question}>
-      <Choices
-        options={[
-          { id: "monthly", name: "Every month", about: `${rupees(monthly)} a month` },
-          { id: "yearly", name: `Once a year, save ${percent}%`, about: `${rupees(year)} a year, ${rupees(Math.round((year / 12) * 100) / 100)} a month` },
-        ]}
-        value={answers.billing}
-        onPick={(id) => answer("billing", { billing: id as Billing })}
-      />
-    </Screen>
+    <button type="button" aria-pressed={on} disabled={always} onClick={onFlip}>
+      <i className="od-ring" aria-hidden="true">
+        <Icon name="check" size={18} />
+      </i>
+      <span>
+        <b>{name.split(" · ")[0]}</b>
+        {words.find((m) => m.id === slug)?.for}
+      </span>
+      <strong>
+        {rupees(monthly)}
+        <small>a month</small>
+      </strong>
+    </button>
   );
 }
 

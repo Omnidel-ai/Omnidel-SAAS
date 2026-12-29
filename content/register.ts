@@ -11,8 +11,7 @@ export const STATES = [
 
 /** Every question of sign-up, in order. Each one is a screen of its own. */
 export const QUESTIONS: { id: QuestionId; part: string; title: string; text?: string }[] = [
-  { id: "modules", part: "Your plan", title: "What do you need?", text: "Pick one or more. You can change this any month." },
-  { id: "billing", part: "Your plan", title: "Pay every month, or once a year?" },
+  { id: "modules", part: "Your plan", title: "What do you need?", text: "The price is for each person. You can change this any month." },
   { id: "ownerName", part: "About you", title: "What is your name?" },
   { id: "businessName", part: "Your business", title: "What is your business called?" },
   { id: "trade", part: "Your business", title: "What kind of work do you do?" },
@@ -30,6 +29,16 @@ export const PAY_WAYS = [
   { id: "card", name: "Card", about: "Credit or debit card" },
   { id: "bank", name: "Net banking", about: "All major banks" },
 ] as const;
+
+/**
+ * What the owner accepts before paying (platform decision 262). `version` is the date of these words: the platform
+ * keeps it only when it is the one in force there (CALL_RECORD_VERSION).
+ */
+export const TERMS = {
+  version: "2026-12-29",
+  calls: "When you call the acharya, a service called Sarvam hears you and may record the call. We keep no sound ourselves. Calls are not written down today. If we switch that on, they are written down as text and deleted after 90 days, and by ticking the box you say yes to that. You can turn it off.",
+  missing: "Tick the box to accept the terms and the privacy policy.",
+} as const;
 
 /** The screens that take the place of a step. */
 export const notices = {
