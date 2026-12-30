@@ -1,5 +1,5 @@
 export type QuestionId = "modules" | keyof Details | "prefix";
-export type Stage = "phone" | "otp" | QuestionId | "pay" | "done" | "waiting";
+export type Stage = "phone" | "otp" | "again" | QuestionId | "start" | "done" | "waiting";
 
 export interface Availability {
   prefix: string;
@@ -27,10 +27,14 @@ export interface Registration extends Omit<Details, "gstin"> {
   planSlug: string;
   /** The platform takes nothing else. */
   billing: "monthly";
-  /** The amount on the button: when it is not the price any more, nothing is charged. */
+  /** The price that was shown: when it is not the price any more, nothing is made and they look again. */
   seenAmountInr: number;
   addons: string[];
-  /** The words accepted before paying. */
+  /** They were told that this number has had its free trial, and went on. */
+  withoutTrial?: true;
+  /** They ticked that they are 18 or older; without it nothing is sent. */
+  adult: true;
+  /** The words accepted before starting. */
   termsVersion: string;
 }
 
@@ -41,7 +45,8 @@ export interface Instance {
   status: string;
   orderId: string;
   amountInr: number;
-  paymentReference: string;
+  /** The last free day, `YYYY-MM-DD`; a platform from before does not send it. */
+  trialLastDay?: string | null;
 }
 
 /** Everything the customer tells us. Kept in the tab, so a reload does not lose it. */

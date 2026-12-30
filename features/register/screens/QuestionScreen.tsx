@@ -42,17 +42,20 @@ function DetailScreen({ id, question, flow }: { id: keyof Details; question: Que
         <Choices options={options.map((o) => ({ id: o, name: o }))} value={value} onPick={pick} />
       </Screen>
     );
+  // It goes on with the button, never by itself: with the arrow keys a list says each state it passes.
   if (id === "state")
     return (
       <Screen {...question} onSubmit={() => answer(id)}>
-        <select data-field className="od-input" aria-labelledby="ask-title" autoComplete="address-level1" value={value} onChange={(e) => (e.target.value ? pick(e.target.value) : undefined)}>
+        <select data-field className="od-input" aria-labelledby="ask-title" autoComplete="address-level1" value={value} onChange={(e) => setDetail(id, e.target.value)}>
           <option value="">Choose your state</option>
           {STATES.map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
         <ErrorText>{error}</ErrorText>
-        {value ? <Button block type="submit">Continue</Button> : null}
+        <Button block type="submit">
+          Continue
+        </Button>
       </Screen>
     );
   const optional = id === "gstin";

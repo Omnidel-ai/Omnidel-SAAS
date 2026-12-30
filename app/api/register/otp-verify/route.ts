@@ -9,9 +9,9 @@ export async function POST(request: Request) {
   const body = await readBody(request), phone = text(body?.phone), code = text(body?.code);
   if (!isMobile(phone)) return badRequest("Enter a 10-digit Indian mobile number.");
   if (!isCode(code)) return badRequest("Enter the 6-digit code.");
-  const result = await new OmnidelApi(request).post<{ registrationTicket: string; expiresIn: number }>(PLATFORM_API.verifyCode, { phone, code });
+  const result = await new OmnidelApi(request).post<{ registrationTicket: string; expiresIn: number; freeTrial?: boolean }>(PLATFORM_API.verifyCode, { phone, code });
   if (!result.ok) return reply(result);
-  const response = ok({ verified: true });
+  const response = ok({ verified: true, freeTrial: result.item.freeTrial !== false });
   keepTicket(response, result.item.registrationTicket, result.item.expiresIn);
   return response;
 }

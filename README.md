@@ -12,7 +12,7 @@ It is for customers. The investor story stays on omnidel.ai.
 | `/how-it-works` | The agent demo in three languages, the five steps to a working crew, before and after |
 | `/acharya` | Acharya Ji introduces himself (talking video), two recorded conversations, what an Acharya can do, the roster |
 | `/pricing` | Choose modules on one side, one price and one button on the other; then questions that open on hover |
-| `/register` | Sign-up, one question on a screen: number and code, modules, business, words, address, demo payment, the new address. |
+| `/register` | Sign-up, one question on a screen: number and code, modules, business, address, the free 14 days with two boxes to tick, the new address. |
 | `/login`, `/checkout` | Redirect to `/register`. |
 
 ## Run it
@@ -61,9 +61,9 @@ Node 20 or newer. Every page is static except pricing, which reads the prices fr
 - Sign-up asks for the plans each time.
 - A module with `soon: true` is shown as "Coming soon" on Products and is never for sale. When the platform starts to sell one, it appears on Pricing by itself; then set `soon` to `false`.
 - **One question on a screen.** The questions, their order and words are `QUESTIONS` in `content/register.ts`; `features/register/screens/` draws them, `useRegistration.ts` decides which comes next, and `useStage.ts` makes the phone's Back gesture go one question back. Answers stay in the browser tab, so a reload keeps them. Somebody who comes from Pricing is not asked for modules again. A field turns green with a tick when the answer is right (`AnswerField`). What the business calls things is asked in the app after the first login, not here. On wide screens `Preview.tsx` shows their OmniDEL taking shape.
-- **Payment is a demo:** the ways to pay are only shown, nothing is typed. The real gateway replaces `PayScreen` and `payment` in `app/api/register/submit`.
+- **Nothing is paid at sign-up:** it is free for 14 days, once for each mobile number. Whoever had the free days signs up all the same and buys the seats after signing in, in the OmniDel app.
 - When the platform cannot create new instances (`open: false`), the deployed site shows "Sign-up opens soon". On a computer in development it shows a note and lets you walk through the steps.
-- If a payment is recorded but the instance fails, sign-up shows "Your order is with our team" and never asks for the payment again.
+- If somebody is signed up but the instance fails, sign-up shows "Our team is finishing your OmniDEL" and never signs them up again.
 - An old link to a module that is not for sale opens sign-up with OmniPulse and says so.
 
 ## Phones and tablets
@@ -96,6 +96,6 @@ The pictures were made with an image model, so the people in them are not real (
 ## Before launch (TODO)
 
 1. **Prices** are set on the platform (`core.plan`, `core.mst_addon`). The team still has to confirm them.
-2. **Payment**: `/register` uses the API's demo payment (no money moves). Replace it with the real gateway before launch.
+2. **Terms and privacy policy**: sign-up asks people to accept them, and the footer links them, but the pages in `LINKS` (`config/routes.ts`) answer "not found" (29 December 2026).
 4. **MahAcharya Ji**: his answers on the home page are written in `content/home.ts`, not live.
 5. **Book a demo** opens an email. It needs a real target.

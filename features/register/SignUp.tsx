@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui";
 import { isPreview } from "@/config/site";
 import { notices } from "@/content/register";
 import { Preview } from "./Preview";
-import { DoneScreen, NoticeScreen, PayScreen } from "./screens/EndScreens";
+import { DoneScreen, HadTrialScreen, NoticeScreen, StartScreen } from "./screens/EndScreens";
 import { CodeScreen, PhoneScreen } from "./screens/PhoneScreens";
 import { QuestionScreen } from "./screens/QuestionScreen";
 import { useRegistration } from "./useRegistration";
@@ -16,7 +16,7 @@ export function SignUp() {
   const { stage, back, goBack, progress, busy } = flow;
   // A platform from before this answer existed says nothing; then sign-up is open.
   const closed = flow.catalog.catalog?.open === false;
-  const mayGoBack = stage !== "phone" && stage !== "done" && stage !== "waiting" && !(stage === "pay" && busy);
+  const mayGoBack = stage !== "phone" && stage !== "done" && stage !== "waiting" && !(stage === "start" && busy);
   return (
     <div className="od-sign">
       <div className="od-sign__main">
@@ -38,8 +38,10 @@ export function SignUp() {
             <PhoneScreen flow={flow} />
           ) : stage === "otp" ? (
             <CodeScreen flow={flow} />
-          ) : stage === "pay" ? (
-            <PayScreen key={String(busy)} flow={flow} />
+          ) : stage === "again" ? (
+            <HadTrialScreen flow={flow} />
+          ) : stage === "start" ? (
+            <StartScreen key={String(busy)} flow={flow} />
           ) : stage === "done" ? (
             <DoneScreen flow={flow} />
           ) : stage === "waiting" ? (

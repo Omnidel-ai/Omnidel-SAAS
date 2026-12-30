@@ -3,3 +3,6 @@ export const rupees = (n: number) => "₹" + n.toLocaleString("en-IN", { minimum
 
 /** Joins class names and leaves out the empty ones. */
 export const classes = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
+
+/** `2027-01-12` as "12 January 2027". It is a day in India, not a moment, so no time zone may move it. */
+export const dayInWords = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

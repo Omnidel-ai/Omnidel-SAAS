@@ -31,6 +31,8 @@ export function useRegistration() {
   const [code, setCode] = useState("");
   const [codeRight, setCodeRight] = useState(false);
   const [verified, setVerified] = useState(false);
+  /** False when this number has had its free trial. */
+  const [freeTrial, setFreeTrial] = useState(true);
   /** The questions somebody has passed. From the last screen, changing one answer goes straight back to it. */
   const [passed, setPassed] = useState<QuestionId[]>([]);
   const [instance, setInstance] = useState<Instance | null>(null);
@@ -54,8 +56,8 @@ export function useRegistration() {
     setError(null);
     open(to, options);
   }
-  /** The first question without a good answer that has not been passed yet, or the payment. */
-  const firstOpen = (done: QuestionId[], a: Answers): Stage => questions.find((id) => !done.includes(id) || problemWith(id, a) !== null) ?? "pay";
+  /** The first question without a good answer that has not been passed yet, or the last step. */
+  const firstOpen = (done: QuestionId[], a: Answers): Stage => questions.find((id) => !done.includes(id) || problemWith(id, a) !== null) ?? "start";
 
   const sendCode = () => run(async () => {
     if (!isMobile(answers.phone)) throw new Error("Enter your 10-digit mobile number.");
@@ -67,20 +69,24 @@ export function useRegistration() {
 
   const verify = (typed: string) => run(async () => {
     if (!isCode(typed)) throw new Error("Enter the 6-digit code.");
+    let free = true;
     try {
-      await registerService.verifyCode(answers.phone, typed);
+      free = (await registerService.verifyCode(answers.phone, typed)).freeTrial !== false;
     } catch (e) {
       setCode("");
       throw failedWith(e, ERROR.expired) ? new Error("That code is not right. Try again.") : e;
     }
     setVerified(true);
+    setFreeTrial(free);
     // Long enough to see the field turn green.
     setCodeRight(true);
     await new Promise((done) => setTimeout(done, 500));
     setCodeRight(false);
     // The code is used up, so Back goes to the number.
-    open(firstOpen(passed, answers), { replace: true });
+    open(free ? firstOpen(passed, answers) : "again", { replace: true });
   });
+  /** From "this number has had its free trial" to the questions. */
+  const goOn = () => go(firstOpen(passed, answers));
 
   /** Keeps an answer and opens the next question. `part` is for answers given with one tap. */
   function answer(id: QuestionId, part: Partial<Answers> = {}) {
@@ -93,7 +99,7 @@ export function useRegistration() {
     go(firstOpen(done, next));
   }
 
-  const pay = () => run(async () => {
+  const start = () => run(async () => {
     const { details: d } = answers, { plan, addOns, total } = basket;
     if (!plan) throw new Error("Choose a module first.");
     try {
@@ -111,7 +117,9 @@ export function useRegistration() {
         billing: "monthly",
         seenAmountInr: total,
         addons: addOns.map((a) => a.module),
-        // The pay button goes on only with the box ticked.
+        // The button goes on only with both boxes ticked.
+        adult: true,
+        ...(freeTrial ? {} : { withoutTrial: true as const }),
         termsVersion: TERMS.version,
       });
       setInstance(made);
@@ -119,11 +127,13 @@ export function useRegistration() {
       open("done", { replace: true });
     } catch (e) {
       if (refusedFor(e, REFUSAL.setupPending)) { forget(); return open("waiting", { replace: true }); }
-      if (refusedFor(e, REFUSAL.paymentRefused) || failedWith(e, ERROR.expired)) {
+      if (failedWith(e, ERROR.expired)) {
         setVerified(false);
         open("phone");
-        throw new Error(failedWith(e, ERROR.expired) ? "Your number check has expired. Verify your number again to continue." : "The payment did not go through, and nothing was created. Verify your number again to try once more.");
+        throw new Error("Your number check has expired. Verify your number again to continue.");
       }
+      // Another business of this number was made since the phone check.
+      if (refusedFor(e, REFUSAL.trialUsed)) { setFreeTrial(false); return open("again"); }
       if (refusedFor(e, REFUSAL.priceChanged)) { catalog.reload(); throw e; }
       if (failedWith(e, ERROR.taken)) open("prefix");
       throw e;
@@ -135,9 +145,9 @@ export function useRegistration() {
     stage, back, go, goBack, busy, error, setError,
     answers, change, setDetail: (key: keyof Details, value: string) => { change({ details: { ...answers.details, [key]: value } }); setError(null); },
     answer, code, setCode, codeRight, resendIn, sendCode, verify,
-    prefix, modules, catalog, sale, basket, missing, pay, instance,
+    prefix, modules, catalog, sale, basket, missing, start, instance, freeTrial, goOn,
     /** How far they are, 0 to 1. */
-    progress: stage === "phone" ? 0.04 : stage === "otp" ? 0.08 : stage === "pay" ? 0.96 : stage === "done" || stage === "waiting" ? 1 : 0.1 + (0.84 * Math.max(0, at)) / questions.length,
+    progress: stage === "phone" ? 0.04 : stage === "otp" || stage === "again" ? 0.08 : stage === "start" ? 0.96 : stage === "done" || stage === "waiting" ? 1 : 0.1 + (0.84 * Math.max(0, at)) / questions.length,
   };
 }
 

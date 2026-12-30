@@ -13,6 +13,8 @@
 
 .od-plan__total { display: grid; align-content: start; gap: 24px; padding: clamp(22px, 2.6vw, 34px); }
 .od-plan__price b { color: var(--fg); font-size: clamp(50px, 5vw, 72px); line-height: 1.1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+/* What the price is for stands under it where both do not fit on one line. */
+@media (max-width: 760px) { .od-plan__price b { display: block; } }
 .od-plan__total .od-btn { min-height: 60px; font-size: var(--text-l); }
 
 /* Each answer opens under its question. All answers have the same height, so the list keeps its size. */

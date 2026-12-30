@@ -2,17 +2,18 @@ import { useState } from "react";
 import { Button, ErrorText, Icon, TextButton } from "@/components/ui";
 import { INSTANCE_DOMAIN } from "@/config/site";
 import { LINKS } from "@/config/routes";
-import { notices, PAY_WAYS, TERMS } from "@/content/register";
-import { rupees } from "@/lib/format";
+import { ADULT, HAD_TRIAL, notices, TERMS, TRIAL } from "@/content/register";
+import { dayInWords, rupees } from "@/lib/format";
 import type { Stage } from "../types";
 import type { RegistrationFlow } from "../useRegistration";
-import { Choices, Screen } from "./Screen";
+import { Screen } from "./Screen";
 
-/** The order on one screen, with the total as the button. */
-export function PayScreen({ flow }: { flow: RegistrationFlow }) {
-  const { basket: { plan, addOns, total }, catalog, prefix, busy, error, setError, pay, go } = flow;
-  const [way, setWay] = useState<string>(PAY_WAYS[0].id);
+/** What they chose on one screen, what it costs after the free days, and the start. */
+export function StartScreen({ flow }: { flow: RegistrationFlow }) {
+  const { basket: { plan, addOns, total }, catalog, prefix, busy, error, setError, start, go, freeTrial } = flow;
+  const [adult, setAdult] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const missing = !adult ? ADULT.missing : !accepted ? TERMS.missing : null;
   if (busy)
     return (
       <Screen title="Setting up your OmniDEL" text="This takes less than a minute. Please keep this page open.">
@@ -30,7 +31,7 @@ export function PayScreen({ flow }: { flow: RegistrationFlow }) {
     { what: "Address", is: `${prefix}.${INSTANCE_DOMAIN}`, at: "prefix" },
   ];
   return (
-    <Screen title={`${rupees(total)} a month`} text="For one person, you. Add your people after you sign in. GST extra. This is a demo: nothing is typed and no money is charged." onSubmit={() => (accepted ? void pay() : setError(TERMS.missing))}>
+    <Screen title={freeTrial ? TRIAL.title : HAD_TRIAL.startTitle(rupees(total))} text={freeTrial ? TRIAL.text(rupees(total)) : HAD_TRIAL.startText} onSubmit={() => (missing === null ? void start() : setError(missing))}>
       <ul className="od-ask__lines">
         {lines.map((l) => (
           <li key={l.what}>
@@ -44,7 +45,11 @@ export function PayScreen({ flow }: { flow: RegistrationFlow }) {
           </li>
         ))}
       </ul>
-      <Choices options={PAY_WAYS.map(({ id, name }) => ({ id, name }))} value={way} onPick={setWay} />
+      {freeTrial ? <p className="od-small">{TRIAL.after}</p> : null}
+      <label className="od-ask__terms">
+        <input type="checkbox" checked={adult} onChange={(e) => { setAdult(e.target.checked); setError(null); }} />
+        <span>{ADULT.label}</span>
+      </label>
       <label className="od-ask__terms">
         <input type="checkbox" checked={accepted} onChange={(e) => { setAccepted(e.target.checked); setError(null); }} />
         <span>
@@ -53,31 +58,43 @@ export function PayScreen({ flow }: { flow: RegistrationFlow }) {
       </label>
       <ErrorText>{error}</ErrorText>
       <Button block type="submit">
-        Pay {rupees(total)}
+        {freeTrial ? TRIAL.button : HAD_TRIAL.button}
       </Button>
     </Screen>
   );
 }
 
 export function DoneScreen({ flow }: { flow: RegistrationFlow }) {
-  const { instance, answers } = flow;
+  const { instance, answers, freeTrial } = flow;
   if (!instance) return null;
   return (
-    <Screen title={`${answers.details.businessName.trim() || "Your OmniDEL"} is ready`} text={`Sign in with your number, +91 ${answers.phone}. You are the administrator.`}>
+    <Screen title={`${answers.details.businessName.trim() || "Your OmniDEL"} is ready`} text={`Sign in with your number, +91 ${answers.phone}. You are the administrator.${freeTrial ? "" : ` ${HAD_TRIAL.done}`}`}>
       <a className="od-ask__url" href={instance.url}>
         {instance.url.replace(/^https?:\/\//, "")}
       </a>
       <Button block href={instance.url}>
         Open my OmniDEL <Icon name="arrow" />
       </Button>
-      <p className="od-small od-ask__ref">
-        Demo payment of {rupees(instance.amountInr)}. Order {instance.orderId.slice(0, 8)}.
+      {instance.trialLastDay ? <p className="od-small od-ask__ref">{TRIAL.until(dayInWords(instance.trialLastDay))}</p> : null}
+    </Screen>
+  );
+}
+
+/** Right after the phone check, before any question: this number has no free trial any more. */
+export function HadTrialScreen({ flow }: { flow: RegistrationFlow }) {
+  return (
+    <Screen title={HAD_TRIAL.title} text={HAD_TRIAL.text} onSubmit={flow.goOn}>
+      <Button block type="submit">
+        {HAD_TRIAL.go}
+      </Button>
+      <p className="od-small od-ask__write">
+        {HAD_TRIAL.more} <a href={LINKS.signup}>{HAD_TRIAL.write}</a>
       </p>
     </Screen>
   );
 }
 
-/** A message in place of a question: sign-up is closed, or a paid order is with our team. */
+/** A message in place of a question: sign-up is closed, or our team finishes the instance. */
 export function NoticeScreen({ kind, flow }: { kind: "closed" | "waiting"; flow: RegistrationFlow }) {
   const { title, text, action } = notices[kind];
   return (

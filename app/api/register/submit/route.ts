@@ -4,7 +4,10 @@ import { OmnidelApi } from "@/lib/server/omnidel";
 import { dropTicket, readTicket } from "@/lib/server/ticket";
 import { ERROR } from "@/types/api";
 
-/** Registers, pays (demo) and creates the instance. The ticket comes from the cookie, not the page. */
+/**
+ * Registers and creates the instance, free for 14 days. The ticket comes from the cookie, not the page. Nothing is paid; a
+ * platform from before still asks for `payment`, and the new one passes it over.
+ */
 export async function POST(request: Request) {
   const body = await readBody(request);
   if (body === null) return badRequest("Send the registration as JSON.");

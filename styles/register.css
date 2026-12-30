@@ -66,7 +66,8 @@
 .od-ask__ref { text-align: center; }
 .od-ask__terms { display: flex; gap: 12px; align-items: flex-start; color: var(--mute); font-size: var(--text-s); cursor: pointer; }
 .od-ask__terms input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
-.od-ask__terms a { color: var(--green); text-decoration: underline; }
+.od-ask__terms a, .od-ask__write a { color: var(--green); text-decoration: underline; }
+.od-ask__write a { display: inline-block; padding: 11px 0; }
 
 /* ── Their OmniDEL, beside the question ───────────── */
 .od-preview { position: sticky; top: 16px; display: grid; place-items: center; height: calc(100svh - 32px); overflow: hidden; border-radius: var(--r-panel); background: var(--green); }
